@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edgememory
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edgememory
+  template:
+    metadata:
+      labels:
+        app: edgememory
+    spec:
+      containers:
+      - name: app
+        image: your-dockerhub/edgememory:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DATABASE_URL
+          value: postgresql+asyncpg://postgres:postgres@postgres:5432/edgememory
+        - name: REDIS_URL
+          value: redis://redis:6379/0
+        - name: QDRANT_URL
+          value: http://qdrant:6333
+        - name: QDRANT_COLLECTION
+          value: edgememory_vectors
+        - name: EMBEDDING_PROVIDER
+          value: sbert
+        - name: MODEL_NAME
+          value: sentence-transformers/all-MiniLM-L6-v2
+        - name: SYNC_STORE
+          value: "true"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edgememory
+spec:
+  selector:
+    app: edgememory
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000

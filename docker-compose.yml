@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: edgememory
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  qdrant:
+    image: qdrant/qdrant:v1.8.4
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  app:
+    build: .
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/edgememory
+      - REDIS_URL=redis://redis:6379/0
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_COLLECTION=edgememory_vectors
+      - EMBEDDING_PROVIDER=sbert
+      - MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
+      - SYNC_STORE=true
+      - HEDERA_ENABLE=false
+      - ENABLE_ADMIN=true
+      - DEMO_AGENT_ID=demo-agent
+      - DEMO_API_KEY_OUT=/tmp/demo_api_key.txt
+      - CORS_ALLOW_ORIGINS=*
+      - RATE_LIMIT_REQUESTS=60
+      - RATE_LIMIT_WINDOW_SECONDS=60
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      redis:
+        condition: service_started
+    command: ["uvicorn", "edge_memory.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+volumes:
+  qdrant_data:
