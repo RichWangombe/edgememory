@@ -25,7 +25,7 @@ async def store_memory(session: AsyncSession, agent_id: str, text: str, metadata
         id=uuid.UUID(memory_id),
         agent_id=agent_id,
         text_hash=meta_hash,
-        metadata=metadata or {},
+        metadata_json=metadata or {},
         qdrant_id=memory_id,
         created_at=created_at,
         expires_at=expires_at,

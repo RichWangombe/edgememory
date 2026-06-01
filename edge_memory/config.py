@@ -1,8 +1,10 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 import os
 
 
 class Settings(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     app_host: str = Field(default=os.getenv("APP_HOST", "0.0.0.0"))
     app_port: int = Field(default=int(os.getenv("APP_PORT", "8000")))
     log_level: str = Field(default=os.getenv("LOG_LEVEL", "INFO"))

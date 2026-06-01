@@ -1,11 +1,10 @@
 import pytest
 from edge_memory.main import app
-from httpx import AsyncClient
-import asyncio
+from httpx import ASGITransport, AsyncClient
 
 @pytest.mark.asyncio
 async def test_healthz():
-    async with AsyncClient(app=app, base_url="http://test") as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         resp = await ac.get("/healthz")
         assert resp.status_code == 200
         assert resp.json()["status"] == "ok"

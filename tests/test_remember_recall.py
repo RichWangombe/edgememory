@@ -1,5 +1,5 @@
 import pytest
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from edge_memory.main import app
@@ -38,10 +38,12 @@ async def test_remember_recall(monkeypatch):
                 self.payload = {"agent_id": agent_id, "memory_id": "m1", "created_at": 0, "metadata": {}}
                 self.score = 0.9
         return [P()]
-    monkeypatch.setattr("edge_memory.services.qdrant_client.upsert_vector", fake_upsert_vector)
-    monkeypatch.setattr("edge_memory.services.qdrant_client.search", fake_search)
+    monkeypatch.setattr("edge_memory.services.memory_service.get_embedder", fake_get_embedder)
+    monkeypatch.setattr("edge_memory.services.memory_service.upsert_vector", fake_upsert_vector)
+    monkeypatch.setattr("edge_memory.routes.remember.get_embedder", fake_get_embedder)
+    monkeypatch.setattr("edge_memory.routes.remember.search", fake_search)
 
-    async with AsyncClient(app=app, base_url="http://test") as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         resp = await ac.post("/v1/remember", headers={"x-api-key":"k"}, json={
             "agent_id":"test-agent", "text":"hello", "metadata": {"a":1}
         })

@@ -15,6 +15,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY edge_memory ./edge_memory
 COPY tests ./tests
+COPY pytest.ini ./
 COPY README.md .
 
 ENV APP_HOST=0.0.0.0 \

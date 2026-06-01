@@ -102,7 +102,7 @@ async def list_memories(agent_id: str, limit: int = 20, session: AsyncSession = 
         out.append({
             "memory_id": str(m.id),
             "agent_id": m.agent_id,
-            "metadata": m.metadata or {},
+            "metadata": m.metadata_json or {},
             "created_at": m.created_at.isoformat() + "Z",
             "proof_tx_id": m.hedera_tx_id,
         })

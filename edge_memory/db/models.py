@@ -23,7 +23,7 @@ class Memory(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     agent_id: Mapped[str] = mapped_column(String(128), ForeignKey("agents.id"), index=True, nullable=False)
     text_hash: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
-    metadata: Mapped[dict | None] = mapped_column(JSON)
+    metadata_json: Mapped[dict | None] = mapped_column("metadata", JSON)
     qdrant_id: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime)
